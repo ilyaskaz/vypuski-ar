@@ -1,5 +1,7 @@
 apply plugin: 'com.android.application'
 
+// Kotlin подключать отдельно не нужно: начиная с AGP 9 он встроен в плагин сборки Android.
+
 android {
     namespace "kz.vypuski.ar"
     compileSdkVersion 37
@@ -7,8 +9,12 @@ android {
         applicationId "kz.vypuski.ar"
         minSdkVersion 29
         targetSdkVersion 37
-        versionCode 50
-        versionName '5.0'
+        versionCode 60
+        versionName '6.0-test1'
+        ndk {
+            // только 64-битные телефоны: так APK втрое меньше (OpenCV — большая библиотека)
+            abiFilters 'arm64-v8a'
+        }
     }
     signingConfigs {
         debug {
@@ -32,4 +38,7 @@ android {
 dependencies {
     // ARCore (Сервисы Google Play для AR)
     implementation 'com.google.ar:core:1.57.0'
+    // OpenCV: поиск меток AprilTag и расчёт положения камеры
+    implementation 'org.opencv:opencv:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
 }

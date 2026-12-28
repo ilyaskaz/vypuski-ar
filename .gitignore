@@ -2,3 +2,5 @@ build/
 .gradle/
 app/build/
 local.properties
+__pycache__/
+*.wav
