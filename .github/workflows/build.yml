@@ -18,7 +18,10 @@ jobs:
         with:
           gradle-version: '9.5.1'
       - name: Сборка
-        run: gradle assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
       - name: Переименовать
         run: cp app/build/outputs/apk/debug/app-debug.apk VypuskiAR.apk
       - uses: actions/upload-artifact@v4
@@ -30,3 +33,19 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Выпуски AR — сборка ${{ github.run_number }}
           files: VypuskiAR.apk
+      - name: Тесты расчётного ядра
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee test.log
+      # Если сборка или тесты упали, журнал выкладывается отдельным выпуском, чтобы его можно было прочитать.
+      - name: Журнал ошибки
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: log-${{ github.run_number }}
+          name: Журнал ошибки сборки ${{ github.run_number }}
+          prerelease: true
+          files: |
+            build.log
+            test.log
